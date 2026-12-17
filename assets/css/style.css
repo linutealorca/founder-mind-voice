@@ -259,7 +259,15 @@ html:not(.js) .loader { display: none; }
 .poster__back small:first-child { margin-top: 0; }
 .poster__back::after { content: "↺ Click panni thirumbu"; margin-top: auto; font-family: var(--f-hand); color: var(--yellow); opacity: .8; }
 .poster__back b { font-family: var(--f-head); font-size: 1.3rem; line-height: 1.15; color: #fff; }
-@media (max-width: 760px) { .posters { grid-template-columns: repeat(2, 1fr); gap: 1.1rem; } .poster__back { font-size: .85rem; padding: .9rem; } .poster__back b { font-size: 1.05rem; } }
+@media (max-width: 960px) { .posters { grid-template-columns: repeat(2, 1fr); gap: 1.3rem; max-width: 620px; } .poster__back { font-size: .9rem; padding: 1rem; } .poster__back b { font-size: 1.1rem; } }
+/* phones: one card per row so the flipped side has room for the full text */
+@media (max-width: 560px) {
+  .posters { grid-template-columns: 1fr; gap: 1.8rem; justify-items: center; }
+  .poster { width: min(300px, 80vw); }
+  .poster:nth-child(odd) { --tilt: -2deg; } .poster:nth-child(even) { --tilt: 2deg; }
+  .poster__back { font-size: 1rem; padding: 1.4rem 1.3rem; gap: .5rem; }
+  .poster__back b { font-size: 1.25rem; }
+}
 
 /* ======================= MIND VOICE vs REALITY ======================= */
 .mvr { padding: 7rem 0; background: var(--paper); }
