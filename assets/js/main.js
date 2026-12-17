@@ -141,7 +141,7 @@ const CONFIG = {
       .add(to(82, 0.8, "power2.inOut"))
       .add(say("Server-um ungala maadhiri dhaan… konjam stress 😅"))
       .add(to(100, 0.6, "power3.in"))
-      .add(() => { sticker.src = "assets/img/stickers/aahaan.jpg"; })
+      .add(() => { sticker.src = "assets/img/stickers/aahaan.jpg?v=7"; })
       .add(say("Seri seri, ready! Vaanga 👇"))
       .to(sticker, { scale: 1.15, rotate: 6, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" })
       .addLabel("reveal", "+=.35")
@@ -310,7 +310,7 @@ const CONFIG = {
     score.textContent = n;
     title.textContent = v.title;
     msg.textContent = v.msg;
-    const src = `assets/img/stickers/${v.img}.jpg`;
+    const src = `assets/img/stickers/${v.img}.jpg?v=7`;
     if (!face.src.endsWith(src)) face.src = src;
     face.classList.remove("is-bump"); void face.offsetWidth; face.classList.add("is-bump");
     if (CONFIG.whatsappNumber) cta.href = wa(`Hi! Ennoda marketing damage score: ${n}/10 (${v.title.replace(/[^\w\s?!'.]/g, "").trim()}). Help pannunga!`);
