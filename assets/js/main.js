@@ -4,8 +4,8 @@
 // ---------- CONFIG: change these before going live ----------
 const CONFIG = {
   whatsappNumber: "", // e.g. "919876543210" — while empty, WhatsApp buttons scroll to the final CTA
-  waMessage: "Hi! Ennoda marketing-ah paathu 'Ennada nadakkudhu inga' nu iruku. Pesalaama?",
-  auditMessage: "Hi! Free marketing audit venum. Ennoda business:",
+  waMessage: "Hi feed99.studios! Ennoda marketing-ah paathu 'Ennada nadakkudhu inga' nu iruku. Pesalaama?",
+  auditMessage: "Hi feed99.studios! Free marketing audit venum. Ennoda business:",
 };
 
 (() => {
@@ -17,6 +17,39 @@ const CONFIG = {
   const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
   const motion = hasGsap && !reduce;
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+
+  /* ---------- rich emoji: swap system emoji for Microsoft Fluent 3D (MIT, assets/img/emoji) ---------- */
+  const EMO = {
+    "😏": "smirk", "🍿": "popcorn", "🙏": "pray", "👇": "point-down", "👆": "point-up", "🎬": "clapper",
+    "😰": "anxious", "🔥": "fire", "😌": "relieved", "🎉": "party", "❤️": "heart", "❤": "heart", "📩": "envelope",
+    "💸": "money-wings", "🤡": "clown", "📉": "chart-down", "👑": "crown", "🔍": "magnifier", "😈": "devil",
+    "🥲": "tear-smile", "🩺": "stethoscope", "😎": "sunglasses", "🤨": "raised-brow", "😅": "sweat-smile",
+    "😱": "scream", "😭": "sob", "😉": "wink", "🚨": "siren", "🧠": "brain", "⚡": "zap", "🗣️": "speaking",
+    "🗣": "speaking", "💬": "speech", "🛒": "cart", "🤏": "pinch", "📱": "phone",
+  };
+  const emoRe = new RegExp(`(${Object.keys(EMO).sort((a, b) => b.length - a.length).join("|")})\\uFE0F?`, "gu");
+  const richEmoji = (root) => {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    while (walker.nextNode()) { emoRe.lastIndex = 0; if (emoRe.test(walker.currentNode.nodeValue)) hits.push(walker.currentNode); }
+    hits.forEach((node) => {
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      node.nodeValue.replace(emoRe, (m, ch, i) => {
+        frag.append(node.nodeValue.slice(last, i));
+        const img = document.createElement("img");
+        img.className = "emo"; img.src = `assets/img/emoji/${EMO[ch]}.png`; img.alt = ch; img.draggable = false;
+        frag.append(img);
+        last = i + m.length;
+      });
+      frag.append(node.nodeValue.slice(last));
+      node.replaceWith(frag);
+    });
+  };
+  richEmoji(document.body);
+  // set text that may hold emoji (only touches the DOM when the text really changes)
+  const setRich = (el, t) => { if (!el || el.dataset.t === t) return; el.dataset.t = t; el.textContent = t; richEmoji(el); };
 
   /* ---------- WhatsApp links ---------- */
   const wa = (msg) => `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
@@ -118,7 +151,7 @@ const CONFIG = {
     const pctEl = $(".loader__pct b");
     const sticker = $(".loader__sticker");
     const prog = { p: 0 };
-    const say = (t) => () => gsap.fromTo(cap, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, onStart: () => { cap.textContent = t; } });
+    const say = (t) => () => gsap.fromTo(cap, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, onStart: () => setRich(cap, t) });
     const to = (p, d, ease = "power1.inOut") =>
       gsap.to(prog, { p, duration: d, ease, onUpdate: () => {
         pctEl.textContent = Math.round(prog.p);
@@ -131,20 +164,20 @@ const CONFIG = {
         ScrollTrigger.refresh(); // the scrollbar is back now, so re-measure the pinned sections
       },
     });
+    // every caption stays up ~2.5s (the review said they changed too fast to read)
     tl.from(sticker, { scale: 0, rotate: -40, duration: 0.7, ease: "back.out(2)" })
+      .from(".loader__presents", { opacity: 0, y: -14, duration: 0.5 }, "-=.4")
       .from(".loader__big span", { y: 90, rotate: () => gsap.utils.random(-14, 14), opacity: 0, stagger: 0.18, duration: 0.7, ease: "back.out(2)" }, "-=.3")
       .from([".loader__bar", ".loader__pct", cap], { opacity: 0, y: 12, stagger: 0.1, duration: 0.4 }, "-=.2")
-      .add(to(34, 1.0, "power2.out"))
-      .add(say("Algorithm-a convince pannitu irukkom… 🙏"))
-      .add(to(37, 0.9))                                                       // the classic "stuck" moment
-      .add(say("Agency report download aagudhu… 47 pages 😴"))
-      .add(to(82, 0.8, "power2.inOut"))
-      .add(say("Server-um ungala maadhiri dhaan… konjam stress 😅"))
-      .add(to(100, 0.6, "power3.in"))
+      .add(to(38, 2.3, "power2.out"))                                         // caption 1 (from the HTML) is read here
+      .add(say("Projector-a convince pannitu irukkom… 🙏"))
+      .add(to(41, 1.4))                                                       // the classic "stuck" moment
+      .add(to(100, 1.2, "power2.inOut"))
       .add(() => { sticker.src = "assets/img/stickers/aahaan.jpg?v=7"; })
       .add(say("Seri seri, ready! Vaanga 👇"))
       .to(sticker, { scale: 1.15, rotate: 6, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" })
-      .addLabel("reveal", "+=.35")
+      .to({}, { duration: 0.9 })
+      .addLabel("reveal")
       .to(loader, { yPercent: -100, duration: 1.0, ease: "power4.inOut" }, "reveal")
       .add(() => {
         document.documentElement.style.overflow = "";
@@ -161,11 +194,12 @@ const CONFIG = {
     // one notification at a time (two briefly overlap) so the sticker stays visible
     const toasts = $$(".toast");
     if (!toasts.length) return;
+    // one at a time, each held ~3.6s so a founder can actually read it
     const tl = gsap.timeline({ repeat: -1, delay: 1.8 });
     toasts.forEach((t, i) => {
-      const at = i * 1.6;
-      tl.to(t, { autoAlpha: 1, scale: 1, y: 0, rotate: gsap.utils.random(-4, 4), duration: 0.45, ease: "back.out(2.2)" }, at)
-        .to(t, { autoAlpha: 0, y: -14, scale: 0.9, duration: 0.35, ease: "power2.in" }, at + 2.4);
+      const at = i * 4.2;
+      tl.to(t, { autoAlpha: 1, scale: 1, y: 0, rotate: gsap.utils.random(-3, 3), duration: 0.55, ease: "back.out(1.8)" }, at)
+        .to(t, { autoAlpha: 0, y: -12, scale: 0.94, duration: 0.45, ease: "power2.in" }, at + 3.6);
     });
   }
 
@@ -175,18 +209,29 @@ const CONFIG = {
   let lastY = 0;
   const onScroll = () => {
     const y = window.scrollY;
-    top.classList.toggle("is-hidden", y > 300 && y > lastY);
+    // phones: the title card already shows the logo big, so the bar waits until it has scrolled away
+    const onPoster = window.innerWidth <= 760 && y < $(".hero__title").getBoundingClientRect().bottom + y - 40;
+    top.classList.toggle("is-hidden", onPoster || (y > 300 && y > lastY));
+    $(".stress").classList.toggle("is-low", !top.classList.contains("is-hidden"));
     const finalTop = $("#pesalam").getBoundingClientRect().top;
     sticky && sticky.classList.toggle("is-in", y > window.innerHeight * 0.8 && finalTop > window.innerHeight * 0.75);
     lastY = y;
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
-  /* ---------- stress meter: climbs until the "plan" section, then relief ---------- */
+  /* ---------- story rail: which reel you're watching ---------- */
+  const reelLabel = $(".stress__reel");
+  const reelIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) setRich(reelLabel, e.target.dataset.reel); });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  $$("[data-reel]").forEach((s) => reelIO.observe(s));
+
+  /* ---------- stress meter: climbs until feed99.studios walks in, then relief ---------- */
   const stress = $(".stress");
   const fill = $(".stress__fill");
   const label = $(".stress__label b");
-  const plan = $("#plan");
+  const plan = $("#feed99");
   const lerpColor = (p) => {
     const a = [255, 194, 26], b = [232, 48, 74];
     return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(",")})`;
@@ -200,11 +245,11 @@ const CONFIG = {
     stress.classList.toggle("is-relief", relief);
     if (relief) {
       fill.style.transform = "scaleX(1)";
-      label.textContent = "0% · Relief 😌";
+      setRich(label, "Stress 0% · Relief 😌");
     } else {
       fill.style.transform = `scaleX(${p})`;
       fill.style.background = lerpColor(p);
-      label.textContent = `${Math.round(p * 99)}%${p > 0.75 ? " 🔥" : p > 0.4 ? " 😰" : ""}`;
+      setRich(label, `Stress ${Math.round(p * 99)}%${p > 0.75 ? " 🔥" : p > 0.4 ? " 😰" : ""}`);
     }
   };
   window.addEventListener("scroll", updateStress, { passive: true });
@@ -233,33 +278,139 @@ const CONFIG = {
         });
       });
     });
-    mm.add("(max-width: 800px)", () => {
-      $$(".slot").forEach((slot) => gsap.from(slot, { y: 60, opacity: 0, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: slot, start: "top 88%" } }));
-    });
 
     // the final AAHAAN bounces in letter by letter
     gsap.from(".final__face", { y: 120, rotate: 25, opacity: 0, duration: 1, ease: "back.out(1.8)", scrollTrigger: { trigger: ".final", start: "top 70%" } });
 
-    // marquee speeds up with scroll velocity
-    const mq = $(".marquee__track");
-    ScrollTrigger.create({
-      onUpdate: (self) => {
-        const v = Math.min(Math.abs(self.getVelocity()) / 1200, 4);
-        mq.style.animationDuration = `${38 / (1 + v)}s`;
-      },
+    // INTERVAL slams in
+    gsap.from(".interval__word", { scale: 2.4, opacity: 0, rotate: -6, duration: 0.7, ease: "power4.in", scrollTrigger: { trigger: ".interval", start: "top 75%" } });
+
+    // mass entry: the feed99.studios wordmark grows into the screen as you scroll
+    gsap.fromTo(".entry__logo .f99", { scale: 0.35, rotate: -8, opacity: 0.2 }, {
+      scale: 1, rotate: 0, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: ".entry", start: "top 85%", end: "top 25%", scrub: 0.6 },
     });
-  } else {
-    $$(".slot").forEach((s) => s.setAttribute("data-reveal", ""));
+    gsap.from(".entry__line", { y: 40, opacity: 0, duration: 0.8, ease: "back.out(1.6)", scrollTrigger: { trigger: ".entry__line", start: "top 85%" } });
+
+    // proof numbers count up
+    $$(".proof__nums b").forEach((b) => {
+      const n = +b.dataset.count, suf = b.dataset.suffix || "", o = { v: 0 };
+      gsap.to(o, { v: n, duration: 1.6, ease: "power2.out", scrollTrigger: { trigger: b, start: "top 88%" },
+        onUpdate: () => { b.textContent = Math.round(o.v) + suf; } });
+    });
   }
 
-  /* ---------- meme posters: click to flip ---------- */
-  $$(".poster").forEach((p) => {
-    p.setAttribute("aria-pressed", "false");
-    p.addEventListener("click", () => {
-      const on = p.classList.toggle("is-flipped");
-      p.setAttribute("aria-pressed", String(on));
+  /* ---------- day in the life (phones): a deck that turns as you scroll ----------
+     The section pins. Scrolling down lifts the front card and tucks it behind the deck,
+     bringing the next card forward; scrolling up plays it backwards. */
+  const track = $(".day__track");
+  const slots = track ? $$(".slot", track) : [];
+  const countEl = $(".deck-ui__count b");
+  const N = slots.length;
+  const PEEK = 16;
+  let cardH = 0;
+  const measureDeck = () => {
+    track.classList.add("is-deck");
+    slots.forEach((s) => (s.style.minHeight = ""));
+    cardH = Math.max(...slots.map((s) => s.offsetHeight));
+    slots.forEach((s) => (s.style.minHeight = cardH + "px"));
+    track.style.height = cardH + PEEK * 5 + "px";
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const renderDeck = (p) => { // p goes 0 → N-1: how many cards have gone to the back
+    slots.forEach((s, i) => {
+      const d = i - p;
+      let y, sc, rot, z, op = 1;
+      if (d >= 0) {
+        // still waiting in the deck: each one a little lower and smaller
+        const k = Math.min(d, 3);
+        y = PEEK * 2 + k * PEEK; sc = 1 - k * 0.05; rot = Math.min(d, 1) * (i % 2 ? -2.5 : 2.5);
+        z = 100 - i; op = d > 3 ? Math.max(0, 4 - d) : 1;
+      } else if (d > -1) {
+        // on its way back: lift up first, then drop behind the deck
+        const t = -d, lift = -cardH * 0.42;
+        if (t < 0.5) { const u = t / 0.5; y = lerp(PEEK * 2, lift, u); sc = lerp(1, 0.95, u); rot = lerp(0, -6, u); z = 200; }
+        else { const u = (t - 0.5) / 0.5; y = lerp(lift, 0, u); sc = lerp(0.95, 0.9, u); rot = lerp(-6, 0, u); z = 50 + i; }
+      } else {
+        // already seen: resting behind, just peeking over the top
+        y = 0; sc = 0.9; rot = 0; z = 50 + i; op = d < -2 ? 0 : 1;
+      }
+      s.style.transform = `translateY(${y}px) scale(${sc}) rotate(${rot}deg)`;
+      s.style.zIndex = String(Math.round(z));
+      s.style.opacity = String(op);
     });
-  });
+    if (countEl) countEl.textContent = Math.min(N, Math.round(p) + 1);
+  };
+  if (motion && N) {
+    gsap.matchMedia().add("(max-width: 800px)", () => {
+      const state = { p: 0 };
+      measureDeck();
+      renderDeck(0);
+      const onRefreshInit = () => measureDeck();
+      ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
+      gsap.to(state, {
+        p: N - 1, ease: "none",
+        onUpdate: () => renderDeck(state.p),
+        scrollTrigger: {
+          trigger: ".day",
+          start: () => ($(".day").offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
+          end: () => "+=" + window.innerHeight * 0.55 * (N - 1),
+          pin: true, scrub: 0.4, invalidateOnRefresh: true,
+          // inertia off: a quick flick still moves one card, never skips to the end
+          snap: { snapTo: 1 / (N - 1), inertia: false, duration: { min: 0.2, max: 0.5 }, delay: 0.08, ease: "power1.inOut" },
+        },
+      });
+      return () => {
+        ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
+        track.classList.remove("is-deck");
+        track.style.height = "";
+        slots.forEach((s) => (s.style.cssText = ""));
+      };
+    });
+  }
+
+  /* ---------- reel 3: damage report (10-point check, signed by feed99) ---------- */
+  const verdicts = [
+    { max: 0, img: "aahaan", title: "Aahaan! 😎", msg: "Innum onnum tick pannala. Ivlo perfect-a? Unmaiya sollunga…",
+      rx: "Onnum illa-na super! Aana oru free audit-la double-check pannalaam. 😉" },
+    { max: 2, img: "is-it", title: "Is it??? 🤨", msg: "Light damage dhaan. Aana idhu dhaan aarambam.",
+      rx: "Oru content calendar. Maasam 12 post, plan-oda. feed99.studios pod set panni tharum." },
+    { max: 5, img: "pesitu-iruken-mama", title: "Pesitu irukken mama 😅", msg: "Medium damage. 'Next month paathukalaam' sonna, idhu double aagum.",
+      rx: "Content plan + WhatsApp enquiry flow. 30 naal-la difference theriyum." },
+    { max: 8, img: "shock-ayiten", title: "Shock aayiten! 😱", msg: "Heavy damage. Panam-um time-um leak aagudhu.",
+      rx: "Full feed99.studios pod: strategy, content, ads, WhatsApp automation. Udane." },
+    { max: 10, img: "yennada-nadakkuthu-inga", title: "Ennada nadakkudhu inga?! 😭", msg: "Full damage. Mobile-a keela vechu, oru tea kudinga.",
+      rx: "Emergency case 🚨 Interval-ku apram varra hero entry unga-kku dhaan. Scroll pannunga." },
+  ];
+  const boxes = $$(".checks input");
+  if (boxes.length) {
+    const face = $(".report__face");
+    const needle = $(".gauge__needle");
+    const scoreEl = $(".gauge__score b");
+    const titleEl = $(".report__title");
+    const msgEl = $(".report__msg");
+    const rxEl = $(".report__rx span");
+    const cta = $(".report__cta");
+    const miniFill = $(".minibar u");
+    const miniScore = $(".minibar b");
+    const update = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      const v = verdicts.find((x) => n <= x.max);
+      needle.style.transform = `rotate(${-90 + n * 18}deg)`;
+      scoreEl.textContent = n;
+      miniScore.textContent = `${n}/10`;
+      miniFill.style.width = `${n * 10}%`;
+      miniFill.style.backgroundPosition = `${n * 10}% 0`;
+      setRich(titleEl, v.title);
+      setRich(msgEl, v.msg);
+      setRich(rxEl, v.rx);
+      const src = `assets/img/stickers/${v.img}.jpg?v=7`;
+      if (!face.src.endsWith(src)) face.src = src;
+      face.classList.remove("is-bump"); void face.offsetWidth; face.classList.add("is-bump");
+      if (CONFIG.whatsappNumber) cta.href = wa(`Hi feed99.studios! Ennoda marketing damage score: ${n}/10 (${v.title.replace(/[^\w\s?!'.]/g, "").trim()}). Help pannunga!`);
+    };
+    boxes.forEach((b) => b.addEventListener("change", update));
+  }
 
   /* ---------- custom cursor ---------- */
   const cur = $(".cursor");
@@ -268,54 +419,7 @@ const CONFIG = {
     window.addEventListener("mousemove", (e) => { x = e.clientX; y = e.clientY; cur.style.opacity = 1; }, { passive: true });
     const loop = () => { cx += (x - cx) * 0.2; cy += (y - cy) * 0.2; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); };
     loop();
-    $$(".poster").forEach((p) => {
-      p.addEventListener("mouseenter", () => { cur.classList.add("is-big"); cur.querySelector("span").textContent = p.classList.contains("is-flipped") ? "Thirumbu" : "Thiruppu"; });
-      p.addEventListener("mouseleave", () => cur.classList.remove("is-big"));
-      p.addEventListener("click", () => { cur.querySelector("span").textContent = p.classList.contains("is-flipped") ? "Thirumbu" : "Thiruppu"; });
-    });
   }
-
-  /* ---------- mind voice vs reality switch ---------- */
-  const sw = $(".switch");
-  const list = $(".mvr__list");
-  $$(".switch__btn").forEach((b) =>
-    b.addEventListener("click", () => {
-      const side = b.dataset.side;
-      sw.dataset.side = side;
-      list.dataset.side = side;
-      $$(".switch__btn").forEach((x) => { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", String(on)); });
-    })
-  );
-
-  /* ---------- damage meter quiz ---------- */
-  const verdicts = [
-    { max: 0, img: "aahaan", title: "Aahaan! 😎", msg: "Innum onnum tick pannala. Ivlo perfect-a? Unmaiya sollunga…" },
-    { max: 2, img: "is-it", title: "Is it??? 🤨", msg: "Light damage dhaan. Neenga nalla pannreenga — aanaalum oru coffee pesalaam." },
-    { max: 5, img: "pesitu-iruken-mama", title: "Pesitu irukken mama 😅", msg: "Medium damage. Innum time irukku — aana 'next month paathukalaam' sonna, idhu double aagum." },
-    { max: 8, img: "shock-ayiten", title: "Naan apdiye shock aayiten! 😱", msg: "Heavy damage. Panam-um time-um leak aagudhu. Udane pesanum." },
-    { max: 10, img: "yennada-nadakkuthu-inga", title: "Ennada nadakkudhu inga?! 😭", msg: "Full damage. Mobile-a keela vechu, oru tea kudichu, enga kitta pesunga. 🙏" },
-  ];
-  const boxes = $$(".checks input");
-  const face = $(".meter__face");
-  const bar = $(".meter__bar i");
-  const score = $(".meter__score b");
-  const title = $(".meter__title");
-  const msg = $(".meter__msg");
-  const cta = $(".meter__cta");
-  const update = () => {
-    const n = boxes.filter((b) => b.checked).length;
-    const v = verdicts.find((x) => n <= x.max);
-    bar.style.width = `${n * 10}%`;
-    bar.style.backgroundSize = `${(100 / Math.max(n, 1)) * 10}% 100%`;
-    score.textContent = n;
-    title.textContent = v.title;
-    msg.textContent = v.msg;
-    const src = `assets/img/stickers/${v.img}.jpg?v=7`;
-    if (!face.src.endsWith(src)) face.src = src;
-    face.classList.remove("is-bump"); void face.offsetWidth; face.classList.add("is-bump");
-    if (CONFIG.whatsappNumber) cta.href = wa(`Hi! Ennoda marketing damage score: ${n}/10 (${v.title.replace(/[^\w\s?!'.]/g, "").trim()}). Help pannunga!`);
-  };
-  boxes.forEach((b) => b.addEventListener("change", update));
 
   window.addEventListener("load", () => hasGsap && ScrollTrigger.refresh());
 })();

@@ -1,7 +1,6 @@
-# Ennada Nadakkudhu Inga?! — Oru Founder-in Mind Voice
+# Ennada Nadakkudhu Inga?! · feed99.studios
 
-A single static landing page. It tells a frustrated Tamil founder's marketing story in Tanglish, using his sarcastic mind voice and Tamil comedy meme stickers.
-The page has no logo and no agency branding. There's no build step.
+A feed99.studios sub-site: a single static landing page that tells a frustrated Tamil founder's marketing story in Tanglish, through his sarcastic mind voice and Tamil comedy meme stickers, and ends with feed99.studios as the fix. There's no build step.
 
 ## Run locally
 ```
@@ -9,21 +8,29 @@ cd D:\tealorca\10_Tanglish_Founder_Landing
 python -m http.server 8799   →  http://localhost:8799
 ```
 
-## Page flow
-1. **Preloader**: "Wait pannunga sir…" (the bar stalls on purpose)
-2. **Hero**: "Product semma. Customer varala." plus the *Yennada nadakkuthu inga* sticker and looping phone notifications
-3. **Marquee**: meme dialogues
-4. **Oru founder-oda oru naal**: a day from 6 AM to midnight, one sticker per moment. Pinned horizontal scroll on desktop
-5. **Meme wall**: 9 sticker cards. Click a card to flip it from the meme to the real problem behind it
-6. **Mind voice vs Reality**: a toggle switch
-7. **Damage meter**: a 10-item quiz. The sticker changes with the score (Aahaan → Is it → Pesitu iruken mama → Shock ayiten → Yennada nadakkuthu inga)
-8. **Plan**: 4 steps and a before/after
-9. **FAQ**
-10. **AAHAAN.**: the final CTA
+## Story: a Tamil movie (v10)
+The page plays like a film "presented by feed99.studios". The founder is the hero and feed99.studios is the team that walks in after the interval. A story rail at the top shows the current reel and the founder's stress level, which drops to "Relief" when feed99 arrives.
 
-## Stickers
-`assets/img/stickers/*.jpg` were cut from the reference sheet the manager shared (17 stickers, each named after its dialogue).
-They're only about 177×264 px, so they look soft when enlarged. Swap in high-res originals under the same file names and nothing else needs to change.
+0. **Studio ident (loader)**: "feed99.studios presents · Padam start aagudhu…". Each caption stays up about 2.5 s.
+1. **Title card (hero)**: the poster. "Product super hit. Marketing flop." (the climax pays it off: "Ippo marketing-um super hit."). Starring: Neenga. Notification toasts show one at a time for about 3.6 s each.
+2. **Reel 01 · Hero intro**: offline king vs online missing. Villain entry: "plan illaadha marketing".
+3. **Reel 02 · Struggle**: a founder's day. Desktop keeps the pinned horizontal scroll. On phones the section pins and the cards form a deck: each scroll down lifts the front card and tucks it behind, and scrolling up reverses it.
+4. **Reel 03 · Damage report**: the 10-point check, redesigned as a "Marketing health report" signed by feed99. It has a gauge, a verdict sticker and a feed99 prescription (℞). On phones a sticky score bar follows you.
+5. **INTERVAL**.
+6. **Reel 04 · Mass entry**: a huge feed99.studios wordmark grows in on scroll, with "Hero neenga dhaan. Naanga unga team."
+7. **Reel 05 · The plan**: 3 moves. Each one ends a pain from Reel 02 and lists the services it covers as chips.
+8. **Reel 06 · Proof**: the Tier-2 Rising Startup Summit, Erode. The numbers count up.
+9. **Climax**: AAHAAN. The founder's phone six months later (bookends the hero toasts), then the CTA.
+10. **End credits (footer)**: feed99's services as film credits, the big wordmark, and a "book feed99" CTA.
+
+## Rich emoji
+Every emoji on the page is swapped at load for a Microsoft **Fluent Emoji 3D** image from `assets/img/emoji/` (96 px PNG, MIT licence, © Microsoft Corporation). The swap is done by `richEmoji()` / `EMO` in `main.js`. To use a new emoji, download it from github.com/microsoft/fluentui-emoji into that folder and add it to the `EMO` map. Without JS, the normal system emoji show.
+
+## Branding
+The feed99.studios wordmark is built in HTML/CSS (`.f99`), with the same construction as the main site's logo: Bricolage Grotesque, red 99, a dot, and light "studios". The dot is red on turmeric backgrounds. Use the wordmark wherever the name appears in the copy. Favicons are copied from the main site.
+
+## Inventory
+`inventory/v1/` is the full first version: 9 memes, Mind voice vs Reality, the damage-meter quiz, the 4-step plan, before/after, and the FAQ. It's kept as a library of sections for other pages and concepts. Open it at http://localhost:8799/inventory/v1/
 
 ## Before going live
 - `assets/js/main.js` → `CONFIG.whatsappNumber`: set it, e.g. `"919876543210"`. Until then, the WhatsApp buttons only scroll to the final section.
