@@ -11,8 +11,14 @@ const CONFIG = {
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  /* ---------- every refresh starts from the title card ---------- */
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  window.scrollTo(0, 0);
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search); // a #section in the URL would jump there
+  const toTop = () => window.scrollTo(0, 0);
+  toTop();
+  window.addEventListener("beforeunload", toTop);                           // mobile browsers remember the last position
+  window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); }); // back/forward cache: replay from the start
+  window.addEventListener("load", toTop);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
   const motion = hasGsap && !reduce;
@@ -285,12 +291,26 @@ const CONFIG = {
     // INTERVAL slams in
     gsap.from(".interval__word", { scale: 2.4, opacity: 0, rotate: -6, duration: 0.7, ease: "power4.in", scrollTrigger: { trigger: ".interval", start: "top 75%" } });
 
-    // mass entry: the feed99.studios wordmark grows into the screen as you scroll
-    gsap.fromTo(".entry__logo .f99", { scale: 0.35, rotate: -8, opacity: 0.2 }, {
-      scale: 1, rotate: 0, opacity: 1, ease: "none",
-      scrollTrigger: { trigger: ".entry", start: "top 85%", end: "top 25%", scrub: 0.6 },
-    });
-    gsap.from(".entry__line", { y: 40, opacity: 0, duration: 0.8, ease: "back.out(1.6)", scrollTrigger: { trigger: ".entry__line", start: "top 85%" } });
+    // mass entry: the feed99.studios wordmark slams in. It replays EVERY time the section
+    // comes into view, scrolling down or back up, on phones and desktop alike.
+    // Each part watches ITSELF (not the whole tall section), so it always plays where you can see it.
+    const replay = (trigger, tl) => {
+      // play once it is well inside the screen (from below or from above)…
+      ScrollTrigger.create({ trigger, start: "top 85%", end: "bottom 15%",
+        onEnter: () => tl.restart(), onEnterBack: () => tl.restart() });
+      // …and quietly reset only after it has gone completely off screen
+      ScrollTrigger.create({ trigger, start: "top bottom", end: "bottom top",
+        onLeave: () => tl.pause(0), onLeaveBack: () => tl.pause(0) });
+    };
+    replay(".entry__logo", gsap.timeline({ paused: true })
+      .fromTo(".entry__burst", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, ease: "power2.out" }, 0)
+      .fromTo(".entry__pre", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 0)
+      .fromTo(".entry__logo .f99", { scale: 0.2, rotate: -14, opacity: 0, filter: "blur(10px)" },
+        { scale: 1, rotate: 0, opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "back.out(2.2)" }, 0.2)
+      .fromTo(".entry__logo .f99__dot", { scale: 0 }, { scale: 1, duration: 0.45, ease: "back.out(4)" }, 0.85)
+      .fromTo(".entry__line", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, 0.8));
+    replay(".entry__pillars", gsap.timeline({ paused: true })
+      .fromTo(".entry__pillars li", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.15, ease: "back.out(1.5)" }));
 
     // proof numbers count up
     $$(".proof__nums b").forEach((b) => {
@@ -368,6 +388,9 @@ const CONFIG = {
       };
     });
   }
+  // the deck pin is created after the triggers below it on the page: put every trigger back
+  // in page order and re-measure, so Reel 04, proof and climax fire at the right spot
+  if (motion) { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
 
   /* ---------- reel 3: damage report (10-point check, signed by feed99) ---------- */
   const verdicts = [

@@ -9,19 +9,18 @@ python -m http.server 8799   →  http://localhost:8799
 ```
 
 ## Story: a Tamil movie (v10)
-The page plays like a film "presented by feed99.studios". The founder is the hero and feed99.studios is the team that walks in after the interval. A story rail at the top shows the current reel and the founder's stress level, which drops to "Relief" when feed99 arrives.
+The page plays like a film "presented by feed99.studios". The founder is the hero and feed99.studios is the team that walks in after the interval. A story rail at the top shows the current reel and the founder's stress level, which drops to "Relief" when feed99.studios arrives. Every refresh starts from the top (the loader and title card), even from a #section link.
 
 0. **Studio ident (loader)**: "feed99.studios presents · Padam start aagudhu…". Each caption stays up about 2.5 s.
 1. **Title card (hero)**: the poster. "Product super hit. Marketing flop." (the climax pays it off: "Ippo marketing-um super hit."). Starring: Neenga. Notification toasts show one at a time for about 3.6 s each.
 2. **Reel 01 · Hero intro**: offline king vs online missing. Villain entry: "plan illaadha marketing".
 3. **Reel 02 · Struggle**: a founder's day. Desktop keeps the pinned horizontal scroll. On phones the section pins and the cards form a deck: each scroll down lifts the front card and tucks it behind, and scrolling up reverses it.
-4. **Reel 03 · Damage report**: the 10-point check, redesigned as a "Marketing health report" signed by feed99. It has a gauge, a verdict sticker and a feed99 prescription (℞). On phones a sticky score bar follows you.
+4. **Reel 03 · Damage report**: the 10-point check, redesigned as a "Marketing health report" signed by feed99.studios. It has a gauge, a verdict sticker and a feed99.studios prescription (℞). On phones a sticky score bar follows you.
 5. **INTERVAL**.
-6. **Reel 04 · Mass entry**: a huge feed99.studios wordmark grows in on scroll, with "Hero neenga dhaan. Naanga unga team."
+6. **Reel 04 · Mass entry**: the feed99.studios wordmark slams in, then the line and the 3 pillars. It replays every time you scroll into the section, from above or below. Line: "Hero neenga dhaan. Naanga unga team."
 7. **Reel 05 · The plan**: 3 moves. Each one ends a pain from Reel 02 and lists the services it covers as chips.
 8. **Reel 06 · Proof**: the Tier-2 Rising Startup Summit, Erode. The numbers count up.
-9. **Climax**: AAHAAN. The founder's phone six months later (bookends the hero toasts), then the CTA.
-10. **End credits (footer)**: feed99's services as film credits, the big wordmark, and a "book feed99" CTA.
+9. **Climax**: AAHAAN. The founder's phone six months later (bookends the hero toasts), then the CTA. A slim footer signs off: wordmark, tagline, "© 2026 feed99.studios · The AI-native marketing agency · A Tealorca company".
 
 ## Rich emoji
 Every emoji on the page is swapped at load for a Microsoft **Fluent Emoji 3D** image from `assets/img/emoji/` (96 px PNG, MIT licence, © Microsoft Corporation). The swap is done by `richEmoji()` / `EMO` in `main.js`. To use a new emoji, download it from github.com/microsoft/fluentui-emoji into that folder and add it to the `EMO` map. Without JS, the normal system emoji show.
