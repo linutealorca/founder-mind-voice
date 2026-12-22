@@ -8,6 +8,16 @@ cd D:\tealorca\10_Tanglish_Founder_Landing
 python -m http.server 8799   →  http://localhost:8799
 ```
 
+## New version: the story + likes game (`game/`)
+A separate version at `game/` (local: http://localhost:8799/game/). The main page above is untouched.
+It follows the approved narration PDF (`inventory/v3-part1/Part1_Narration_and_Framework.pdf`) and its Story Spine, in three parts shown in the header (Story · Game · Solution):
+- **Part 1 · Kadhai:** the PDF's 10 screens, word for word: "Oru chinna kelvi. Unga business super-ah?" → "Aamaa. Super dhaan!" → happy clients (review card cycles kadai / office space / wellness / real estate) → "Aana…" → the 3-likes post → "Periyamma liked your post." → the competitor's reel (2,30,000 views) → "Ennada nadakkudhu inga?!" → "Idhu unga kadhai dhaana?" → "Yen ippadi nadakkudhu?" (typed out), which leads into the game. One scroll, swipe or ↓ key = one screen; items appear about a second apart; nothing moves by itself.
+- **Part 2 · Game (because of that…):** pick your business, then 4 rounds, one decision each (what to post, ₹5,000 on ads, answering "Price enna?", how often to post). Every line adapts to the business picked. Targets are 1,000 likes, 100 shares and 25 clients, reachable only with all 4 right. A score card shows the result.
+- **Part 3 · Theervu (until finally…):** "Business problem illa. System problem." (random post, plan illa, system illa) → feed99.studios, with four small live mock-ups (story reels, smart ads, fast WhatsApp replies, monthly plan) → a dark closing card with WhatsApp, share-your-score and play-again.
+- **Look:** the same design as the main Tamil founder page: halftone paper, turmeric sunbursts (hook and feed99.studios screens), thick plum outlines and hard shadows, Baloo Thambi 2 / Figtree / Kalam (mind voice) / Luckiest Guy, comedy stickers and Fluent 3D emoji. Motion: word-by-word pop-in, a 3D sphere of feed99.studios reel thumbnails that bursts on scroll and returns as a cloud around the competitor's reel, wobbling stickers, counters, four small live mock-ups. The white "premium" version is kept in `inventory/v5-premium/`.
+- Files: `game/index.html`, `game/game.css`, `game/game.js`, `game/media/` (two clips and `t/`, 32 reel thumbnails from feed99.studios' own clips). The earlier candy-arcade game is kept in `inventory/v4-candy-game/`, and the white premium version in `inventory/v5-premium/`.
+- `CONFIG.whatsappNumber` in `game/game.js` is still empty; until it is set, the WhatsApp button shows a short note.
+
 ## Story: a Tamil movie (v10)
 The page plays like a film "presented by feed99.studios". The founder is the hero and feed99.studios is the team that walks in after the interval. A story rail at the top shows the current reel and the founder's stress level, which drops to "Relief" when feed99.studios arrives. Every refresh starts from the top (the loader and title card), even from a #section link.
 
